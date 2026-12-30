@@ -1,0 +1,10 @@
+{
+  "hardware": "Apple M5 Pro 24GB (MLX 4-bit)",
+  "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "adapter": "artifacts/adapters_mt_grpo",
+  "n_prompts": 16,
+  "p50_latency_s": 0.234,
+  "p95_latency_s": 0.236,
+  "mean_output_tokens": 15.0,
+  "throughput_tok_s": 64.1
+}

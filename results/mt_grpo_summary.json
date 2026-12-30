@@ -1,0 +1,12 @@
+{
+  "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "sft_iters": 140,
+  "grpo_iters": 80,
+  "rollout_stats": {
+    "tasks": 25,
+    "k_group": 4,
+    "mean_outcome_reward": 1.0,
+    "kept_trajectories": 13
+  },
+  "elapsed_s": 880.97
+}

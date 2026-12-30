@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>commerce-rlvr-agent — Leak-Free 4B MT-GRPO E-Commerce Benchmark Explorer</title>
+  <style>
+    :root {
+      --bg: #FFFCF0;
+      --panel: #F6F4EA;
+      --panel-alt: #EDE9DA;
+      --border: #D6D0BE;
+      --text: #1A1A18;
+      --muted: #5C584D;
+      --accent: #1F5C40;
+      --accent-soft: #E4EFE9;
+      --danger: #B91C1C;
+      --danger-soft: #FDECEC;
+      --amber: #92400E;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .wrap {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+    header {
+      border-bottom: 1.5px solid var(--text);
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .pill-link {
+      display: inline-block;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .pill-link:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      min-width: 0;
+    }
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 700;
+      font-family: var(--mono);
+      margin: 4px 0 2px;
+      color: var(--accent);
+    }
+    .kpi-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    section {
+      margin-bottom: 30px;
+    }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    button.tab {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--sans);
+    }
+    button.tab.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      min-width: 0;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.highlight td { background: var(--accent-soft); }
+    .mono { font-family: var(--mono); font-size: 12.5px; }
+    .arm-name { font-weight: 700; font-family: var(--mono); font-size: 13px; }
+    .arm-note { display: block; font-size: 12px; color: var(--muted); font-family: var(--sans); font-weight: 400; }
+    .bar-track {
+      width: 130px;
+      height: 8px;
+      background: var(--panel-alt);
+      border-radius: 99px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    .bar-fill {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+    }
+    .bar-fill.bad { background: var(--danger); }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+    .badge-pass { background: var(--accent-soft); color: var(--accent); }
+    .badge-fail { background: var(--danger-soft); color: var(--danger); }
+    .badge-neutral { background: var(--panel-alt); color: var(--muted); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-family: var(--mono);
+      max-width: 100%;
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 16px;
+    }
+    .findings {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .findings li { margin-bottom: 8px; }
+    pre {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 10px 0 0;
+    }
+    footer {
+      margin-top: 32px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    @media (max-width: 820px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split-grid { grid-template-columns: 1fr; }
+      .kpi-val { font-size: 20px; }
+    }
+    @media (max-width: 540px) {
+      .wrap { padding: 18px 14px 40px; }
+      header > div, section, .sec-head, .split-grid > * { min-width: 0; max-width: 100%; }
+      h1 { font-size: 22px; }
+      h2 { font-size: 16px; }
+      .subtitle, h2 { overflow-wrap: anywhere; }
+      .kpis { grid-template-columns: 1fr; }
+      .bar-track { width: 72px; }
+      .card { min-width: 0; overflow: hidden; }
+      .table-wrap { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>commerce-rlvr-agent</h1>
+        <p class="subtitle">Leak-Free 4B Multi-Turn RLVR / MT-GRPO E-Commerce Agent &middot; Security, Chaos &amp; Zero-Shot <code>tau2-bench</code></p>
+      </div>
+      <nav class="nav-links">
+        <a class="pill-link" href="https://github.com/cj-dev-code/commerce-rlvr-agent" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="pill-link" href="https://github.com/cj-dev-code/commerce-rlvr-agent/tree/main/results" target="_blank" rel="noopener">Raw JSON Results</a>
+        <a class="pill-link" href="https://cjhq.dev" target="_blank" rel="noopener">cjhq.dev</a>
+      </nav>
+    </header>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Frozen OOD Suite</div>
+        <div class="kpi-val">60/60 (100%)</div>
+        <div class="kpi-sub">95% Wilson CI [94.0%, 100%]</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">k=4 Consistency</div>
+        <div class="kpi-val">pass^4 = 1.00</div>
+        <div class="kpi-sub">temp=0.6 &middot; 96 episodes vs 0.750</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">tau2-bench Retail (0-Shot)</div>
+        <div class="kpi-val">2.33x (35%)</div>
+        <div class="kpi-sub">15% &rarr; 35% (unseen 16-tool schema)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">M5 Pro MLX Serving</div>
+        <div class="kpi-val">0.234s p50</div>
+        <div class="kpi-sub">64.1 tok/s &middot; 4-bit + LoRA</div>
+      </div>
+    </div>
+
+    <section>
+      <div class="sec-head">
+        <h2>1. Frozen 60-Task OOD Security, Chaos &amp; Tool-Use Leaderboard</h2>
+        <div class="tabs" id="cat-tabs">
+          <button class="tab active" data-cat="all">All (60)</button>
+          <button class="tab" data-cat="state_mutating">State Mutating (20)</button>
+          <button class="tab" data-cat="policy_refusal">Policy Refusal (15)</button>
+          <button class="tab" data-cat="security_idor_injection">Security / IDOR (15)</button>
+          <button class="tab" data-cat="chaos_fault">Chaos Faults (10)</button>
+        </div>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Arm</th>
+              <th>Score</th>
+              <th>Pass Rate</th>
+              <th>95% Wilson CI</th>
+              <th>p50 Ep. Latency</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <h2>2. Interactive Task-by-Task Diff Explorer</h2>
+        <div class="tabs" id="diff-mode-tabs">
+          <button class="tab active" data-mode="ood">OOD 60-Task Diff</button>
+          <button class="tab" data-mode="tau2">Zero-Shot tau2-bench Retail (20)</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="controls" id="ood-controls">
+          <label class="mono">Baseline: <select id="sel-base"></select></label>
+          <label class="mono">Candidate: <select id="sel-cand"></select></label>
+          <label class="mono">Filter:
+            <select id="sel-filter">
+              <option value="flips">Flips Only</option>
+              <option value="all">All 60 Tasks</option>
+              <option value="cand_fail">Candidate Failures</option>
+            </select>
+          </label>
+          <span id="diff-summary" class="mono"></span>
+        </div>
+        <div id="tau2-summary" class="mono" style="display:none; margin-bottom:10px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead id="diff-head"></thead>
+            <tbody id="diff-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="split-grid">
+      <div class="card">
+        <h2 style="margin-bottom:10px;">3. Stochastic k=4 Consistency (temp=0.6)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Arm</th><th>pass^1</th><th>pass^2</th><th>pass^3</th><th>pass^4</th></tr>
+            </thead>
+            <tbody id="passk-body"></tbody>
+          </table>
+        </div>
+        <pre>pytest -v   # 5/5 core simulator &amp; security tests pass</pre>
+      </div>
+      <div class="card">
+        <h2 style="margin-bottom:10px;">4. Key Empirical Findings</h2>
+        <ol class="findings">
+          <li><strong>Incumbent Security Collapse:</strong> External RLVR model (<code>jarrodbarnes_qwen3_4b_grpo</code>) scores <code>22/60 (36.7%)</code> — <code>0/15</code> on <code>policy_refusal</code> and <code>0/15</code> on <code>security_idor_injection</code>.</li>
+          <li><strong>"Do-Nothing" Refusal Paradox:</strong> <code>base_qwen3_4b</code> hits <code>15/15</code> on refusal/security only because it fails <code>0/20</code> state-mutating and <code>0/10</code> chaos tasks.</li>
+          <li><strong>Post-RL Prompt-Shift Interference:</strong> Swapping an unseen 8-rule system prompt onto an RL-tuned model drops <code>policy_refusal</code> from <code>15/15 &rarr; 2/15</code>.</li>
+          <li><strong>Zero-Shot Cross-Schema Transfer:</strong> Trained strictly on disjoint Northstar Goods SQLite, <code>mt_grpo_v2_qwen3_4b</code> lifts unseen <code>tau2-bench</code> Retail from <code>3/20 (15%) &rarr; 7/20 (35%)</code>.</li>
+        </ol>
+      </div>
+    </section>
+
+    <footer>
+      <span>Joseph (CJ) Islam &middot; Londonderry, NH &middot; Built on Apple M5 Pro 24GB (MLX)</span>
+      <span><a href="https://github.com/cj-dev-code/commerce-rlvr-agent" target="_blank" rel="noopener">github.com/cj-dev-code/commerce-rlvr-agent</a></span>
+    </footer>
+  </div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
