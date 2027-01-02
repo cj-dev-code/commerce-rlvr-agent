@@ -32,7 +32,7 @@ Evaluated on the frozen `60`-task held-out OOD suite (`seeds 5000..5059`, zero o
 
 ## 3. Canonical `sierra-research/tau2-bench` Retail Zero-Shot Transfer (`20` Tasks, Unseen 16-Tool Schema)
 
-`MT-GRPO v2` was trained **strictly on our disjoint `Northstar Goods` SQLite simulator** (zero `tau2-bench` schemas, tools, or policies seen during training) and evaluated zero-shot on pinned `sierra-research/tau2-bench` (`9daa383b5fe51615248e320759c86a9e100ba5fa`) with `gemini-3.5-flash-lite` user simulation:
+`MT-GRPO v2`, trained exclusively on our `Northstar Goods` SQLite simulator (no `tau2-bench` exposure), evaluated zero-shot on pinned `sierra-research/tau2-bench` (`9daa383b5fe51615248e320759c86a9e100ba5fa`) with `gemini-3.5-flash-lite` user simulation.
 
 | Arm | Passed | Pass Rate | 95% Wilson CI | Paired Mid-P McNemar |
 |---|---:|---:|---|---|
